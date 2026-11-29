@@ -24,6 +24,8 @@ Clean [appliance.py](https://github.com/M1DHB/mididings_appliance/blob/main/appl
 The [applianceDebug.py](https://github.com/M1DHB/mididings_appliance/blob/main/applianceDebug.py) file is a very rough working version. It's not tidy at all and has debug bits left in.
 It might be a useful framework for other mididings applications.
 
+Of course you can run the script directly on a Linux machine.
+
 There are some small niggles but this works OK for me.
 You can add more mididings scenes and routings to suit your own setup. The comments in the script help with this.
 

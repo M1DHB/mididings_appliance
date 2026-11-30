@@ -43,7 +43,6 @@ def route_1():
     
     subprocess.run(['aconnect', 'H4MIDI-WC:1', 'rtpmidid:2']) # 3. Connect PODxt DIN back to rtpmidid
 
-
 # PODxt and Midi Captain via USB Pod-UI via rtpmidi
 def route_2():
     
@@ -260,7 +259,7 @@ def main_page():
                     backward=lambda found: "🟢 Connected" if found else "🔴 Disconnected"
                 ).classes('font-semibold')
 
-    # Middidings Scene Control
+    # Mididings Scene Control
     with ui.card():
         ui.label('Mididings Scene Control:').classes('text-lg font-semibold mt-2 mb-1')
         with ui.column():
@@ -273,12 +272,6 @@ def main_page():
             
             # Set initial state ?? double trigger issue Both startup and UI initialization call switch_scene():
             select_scene(engine.current_scene())
-
-    
-    # Midi Captain Page Contol
-    #mc_page_colours = ['red', 'orange', 'yellow', 'green', 'blue', 'magenta', 'grey', 'white']
-    #mc_page_prefix = 'Set'
-    #mc_page_jump_cc = 120
     
     with ui.card():
         ui.label(f'Midi Captain Page Jump Control: (CC {MC_PAGE_JUMP_CC})').classes('text-lg font-semibold mt-2 mb-1')
@@ -290,8 +283,6 @@ def main_page():
                     on_click=lambda val=i: engine.output_event(CtrlEvent(3, 1, MC_PAGE_JUMP_CC, val)), # ( op port 3 out3mc, midi channel 1, Page change CC 120, val is page number)
                     color=colour
                 ).props('text-color=black').classes('!text-black')
-    
-    # Midi Captain Page Contol... Ends
 
 # 4. Strict process guard for the UI runner
 if __name__ in {"__main__", "__mp_main__"}:

@@ -1,14 +1,15 @@
 # mididings_appliance
-A mididings appliance running on a minimal Debian install on AMD Thin Client Hardware.
+**A mididings PODxt Patch Extractor & Router appliance running on a minimal headless Debian install on AMD Thin Client Hardware.**
+**A NiceGUI GUI which shows up in your web browser**
 
 My use case is to use mididings to initiate and decode Line 6 PODxt Patch Dumps and route selected CCs to a [Paint Audio](https://paintaudio.com/) Midi Captain foot
 controller running [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware.
 **The Midi Captain LED's & Switches follow the PODxt and [pod-ui](https://github.com/arteme/pod-ui) when the Patch is changed.**
 
 I decided to use a dedicated headless Linux box because I'm using Windows for my setup and mididings is only available on Linux.
-I run [pod-ui](https://github.com/arteme/pod-ui) on Windows 11 (my DAW and everything else is on W11) and connect to the Linux box with rtp-midi over my LAN.
+I run [pod-ui](https://github.com/arteme/pod-ui) on Windows 11 (my DAW and everything else is on W11) and connect to the Linux box with rtp-midi over my LAN. I run the appliance.py script as a systemd service.
 
-I use different midings scenes to setup the routing and decoding depending on how things are connected. (The PODxt output on USB echoes CC and PC messages but not on DIN)
+I use different mididings scenes to setup the routing and decoding depending on how things are connected. (The PODxt output on USB echoes CC and PC messages but not on DIN)
 
 Re Hardware: The PODxt and the Midi Captain midi can both connect via USB or 5 pin DIN. I prefer to use 5 PIN din and so in my case I have added a USB Midi interface (CME H4MIDI).
 Its not really necessary but one of my PODxt's has a faulty USB port.
@@ -17,7 +18,9 @@ The USB setup is neat because it powers the MIDI Captain footswitch.
 
 And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware is awsome.
 
-[Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/mididings_appliance_setup.txt)
+**Control PODxt** with [MIDI Captain Max config file - works with MCM v1.16.0-beta.1 firmware](https://github.com/M1DHB/mididings_appliance/blob/main/config.json)
+
+**Hardware** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/mididings_appliance_setup.txt)
 
 Clean [appliance.py](https://github.com/M1DHB/mididings_appliance/blob/main/appliance.py) code.
 

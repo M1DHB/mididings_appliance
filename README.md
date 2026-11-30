@@ -42,6 +42,4 @@ Google helped me untangle my rubbish Python code :)
 
 I have a GUI using [NiceGUI](https://nicegui.io/) to control mididings scenes and also switch Midi Captain Pages.
 
-
-<img width="396" height="769" alt="NiceDings" src="https://github.com/user-attachments/assets/0e8f13d7-4cb5-4345-be66-05d4d342454b" />
-
+<img width="406" height="810" alt="Screenshot 2026-11-29 204752" src="https://github.com/user-attachments/assets/1c77bd59-f3a9-4eb5-a5bf-373ec91fee48" />

@@ -1,0 +1,1718 @@
+{
+  "active_page": 0,
+  "dev_mode": true,
+  "device": "std10",
+  "display": {
+    "button_text_size": "medium",
+    "expression_text_size": "medium",
+    "status_text_size": "medium"
+  },
+  "global_channel": 0,
+  "midi_din_to_local": true,
+  "midi_local_to_usb": true,
+  "midi_thru_din_to_din": false,
+  "midi_thru_din_to_usb": false,
+  "midi_thru_usb_to_din": false,
+  "midi_thru_usb_to_usb": false,
+  "midi_usb_to_local": true,
+  "page_control": {
+    "channel": 0,
+    "dec": {
+      "cc": 122,
+      "page_step": 1
+    },
+    "enabled": true,
+    "inc": {
+      "cc": 121
+    },
+    "jump": {
+      "cc": 120
+    }
+  },
+  "pages": [
+    {
+      "buttons": [
+        {
+          "color": "orange",
+          "label": "COM",
+          "mode": "toggle",
+          "cc": 26
+        },
+        {
+          "color": "blue",
+          "label": "SMP",
+          "mode": "toggle",
+          "cc": 25
+        },
+        {
+          "color": "yellow",
+          "label": "MOD",
+          "mode": "toggle",
+          "cc": 50
+        },
+        {
+          "color": "magenta",
+          "label": "DEL",
+          "mode": "toggle",
+          "cc": 28
+        },
+        {
+          "color": "white",
+          "label": "PUP",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_inc"
+                }
+              ],
+              "label": "BUP"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_inc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "green",
+          "label": "GTE",
+          "mode": "toggle",
+          "cc": 22
+        },
+        {
+          "color": "cyan",
+          "label": "EQ",
+          "mode": "toggle",
+          "cc": 63
+        },
+        {
+          "color": "red",
+          "label": "REV",
+          "mode": "toggle",
+          "cc": 36
+        },
+        {
+          "color": "purple",
+          "label": "WAH",
+          "mode": "toggle",
+          "page": 2,
+          "cc": 43
+        },
+        {
+          "color": "white",
+          "label": "PDN",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_dec"
+                }
+              ],
+              "label": "BDN"
+            }
+          ],
+          "mode": "keytimes",
+          "page": 2,
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_dec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encoder": {
+        "cc": 1,
+        "enabled": true,
+        "initial": 0,
+        "label": "Page",
+        "max": 127,
+        "min": 0,
+        "push": {
+          "enabled": true,
+          "label": "Page",
+          "long": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_dec"
+                }
+              ]
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_inc"
+                }
+              ]
+            }
+          ]
+        },
+        "steps": null
+      },
+      "expression": {
+        "exp1": {
+          "cc": 7,
+          "channel": 0,
+          "enabled": true,
+          "label": "Volume",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        },
+        "exp2": {
+          "cc": 1,
+          "channel": 0,
+          "enabled": false,
+          "label": "Wah",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        }
+      },
+      "name": "Set 1"
+    },
+    {
+      "buttons": [
+        {
+          "color": "orange",
+          "label": "COM",
+          "mode": "toggle",
+          "cc": 26
+        },
+        {
+          "color": "blue",
+          "label": "SMP",
+          "mode": "toggle",
+          "cc": 25
+        },
+        {
+          "color": "yellow",
+          "label": "MOD",
+          "long_overlay": true,
+          "mode": "toggle"
+        },
+        {
+          "color": "magenta",
+          "label": "DEL",
+          "mode": "toggle",
+          "cc": 28
+        },
+        {
+          "color": "white",
+          "label": "PUP",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_inc"
+                }
+              ],
+              "label": "BUP"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_inc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "green",
+          "label": "GTE",
+          "mode": "toggle",
+          "cc": 22
+        },
+        {
+          "color": "cyan",
+          "label": "EQ",
+          "mode": "toggle",
+          "cc": 63
+        },
+        {
+          "color": "red",
+          "label": "REV",
+          "mode": "toggle",
+          "cc": 36
+        },
+        {
+          "color": "white",
+          "label": "TAP",
+          "mode": "momentary",
+          "cc": 64
+        },
+        {
+          "color": "white",
+          "label": "PDN",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_dec"
+                }
+              ],
+              "label": "BDN"
+            }
+          ],
+          "mode": "keytimes",
+          "page": 2,
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_dec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encoder": {
+        "cc": 120,
+        "enabled": true,
+        "initial": 0,
+        "label": "Page",
+        "max": 6,
+        "min": 0,
+        "push": {
+          "enabled": true,
+          "label": "Page",
+          "long": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_dec"
+                }
+              ]
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_inc"
+                }
+              ]
+            }
+          ]
+        },
+        "steps": null
+      },
+      "expression": {
+        "exp1": {
+          "cc": 7,
+          "channel": 0,
+          "enabled": true,
+          "label": "Volume",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        },
+        "exp2": {
+          "cc": 4,
+          "channel": 0,
+          "enabled": false,
+          "label": "Wah",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        }
+      },
+      "name": "Set 2"
+    },
+    {
+      "buttons": [
+        {
+          "color": "orange",
+          "label": "COM",
+          "mode": "toggle",
+          "cc": 26
+        },
+        {
+          "color": "blue",
+          "label": "SMP",
+          "mode": "toggle",
+          "cc": 25
+        },
+        {
+          "color": "yellow",
+          "label": "MOD",
+          "mode": "toggle",
+          "cc": 50
+        },
+        {
+          "color": "magenta",
+          "label": "DEL",
+          "mode": "toggle",
+          "cc": 28
+        },
+        {
+          "color": "white",
+          "label": "PUP",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_inc"
+                }
+              ],
+              "label": "BUP"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_inc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "green",
+          "label": "GTE",
+          "mode": "toggle",
+          "cc": 22
+        },
+        {
+          "color": "cyan",
+          "label": "EQ",
+          "mode": "toggle",
+          "cc": 63
+        },
+        {
+          "color": "red",
+          "label": "REV",
+          "mode": "toggle",
+          "cc": 36
+        },
+        {
+          "color": "purple",
+          "label": "WAH",
+          "mode": "toggle",
+          "page": 2,
+          "cc": 43
+        },
+        {
+          "color": "white",
+          "label": "PDN",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_dec"
+                }
+              ],
+              "label": "BDN"
+            }
+          ],
+          "mode": "keytimes",
+          "page": 2,
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_dec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encoder": {
+        "cc": 120,
+        "enabled": true,
+        "initial": 0,
+        "label": "Page",
+        "max": 6,
+        "min": 0,
+        "push": {
+          "enabled": true,
+          "label": "Page",
+          "long": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_dec"
+                }
+              ]
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_inc"
+                }
+              ]
+            }
+          ]
+        },
+        "steps": null
+      },
+      "expression": {
+        "exp1": {
+          "cc": 7,
+          "channel": 0,
+          "enabled": true,
+          "label": "Volume",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        },
+        "exp2": {
+          "cc": 4,
+          "channel": 0,
+          "enabled": false,
+          "label": "Wah",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        }
+      },
+      "name": "Set 3"
+    },
+    {
+      "buttons": [
+        {
+          "color": "orange",
+          "label": "COM",
+          "mode": "toggle",
+          "cc": 26
+        },
+        {
+          "color": "blue",
+          "label": "SMP",
+          "mode": "toggle",
+          "cc": 25
+        },
+        {
+          "color": "yellow",
+          "label": "MOD",
+          "mode": "toggle",
+          "cc": 50
+        },
+        {
+          "color": "magenta",
+          "label": "DEL",
+          "mode": "toggle",
+          "cc": 28
+        },
+        {
+          "color": "white",
+          "label": "PUP",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_inc"
+                }
+              ],
+              "label": "BUP"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_inc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "green",
+          "label": "GTE",
+          "mode": "toggle",
+          "cc": 22
+        },
+        {
+          "color": "cyan",
+          "label": "EQ",
+          "mode": "toggle",
+          "cc": 63
+        },
+        {
+          "color": "red",
+          "label": "REV",
+          "mode": "toggle",
+          "cc": 36
+        },
+        {
+          "color": "purple",
+          "label": "WAH",
+          "mode": "toggle",
+          "page": 2,
+          "cc": 43
+        },
+        {
+          "color": "white",
+          "label": "PDN",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_dec"
+                }
+              ],
+              "label": "BDN"
+            }
+          ],
+          "mode": "keytimes",
+          "page": 2,
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_dec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encoder": {
+        "cc": 120,
+        "enabled": true,
+        "initial": 0,
+        "label": "Page",
+        "max": 6,
+        "min": 0,
+        "push": {
+          "enabled": true,
+          "label": "Page",
+          "long": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_dec"
+                }
+              ]
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_inc"
+                }
+              ]
+            }
+          ]
+        },
+        "steps": null
+      },
+      "expression": {
+        "exp1": {
+          "cc": 7,
+          "channel": 0,
+          "enabled": true,
+          "label": "Volume",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        },
+        "exp2": {
+          "cc": 4,
+          "channel": 0,
+          "enabled": false,
+          "label": "Wah",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        }
+      },
+      "name": "Set 4"
+    },
+    {
+      "buttons": [
+        {
+          "color": "orange",
+          "label": "COM",
+          "mode": "toggle",
+          "cc": 26
+        },
+        {
+          "color": "blue",
+          "label": "SMP",
+          "mode": "toggle",
+          "cc": 25
+        },
+        {
+          "color": "yellow",
+          "label": "MOD",
+          "mode": "toggle",
+          "cc": 50
+        },
+        {
+          "color": "magenta",
+          "label": "DEL",
+          "mode": "toggle",
+          "cc": 28
+        },
+        {
+          "color": "white",
+          "label": "PUP",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_inc"
+                }
+              ],
+              "label": "BUP"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_inc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "green",
+          "label": "GTE",
+          "mode": "toggle",
+          "cc": 22
+        },
+        {
+          "color": "cyan",
+          "label": "EQ",
+          "mode": "toggle",
+          "cc": 63
+        },
+        {
+          "color": "red",
+          "label": "REV",
+          "mode": "toggle",
+          "cc": 36
+        },
+        {
+          "color": "purple",
+          "label": "WAH",
+          "mode": "toggle",
+          "page": 2,
+          "cc": 43
+        },
+        {
+          "color": "white",
+          "label": "PDN",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_dec"
+                }
+              ],
+              "label": "BDN"
+            }
+          ],
+          "mode": "keytimes",
+          "page": 2,
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_dec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encoder": {
+        "cc": 120,
+        "enabled": true,
+        "initial": 0,
+        "label": "Page",
+        "max": 6,
+        "min": 0,
+        "push": {
+          "enabled": true,
+          "label": "Page",
+          "long": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_dec"
+                }
+              ]
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_inc"
+                }
+              ]
+            }
+          ]
+        },
+        "steps": null
+      },
+      "expression": {
+        "exp1": {
+          "cc": 7,
+          "channel": 0,
+          "enabled": true,
+          "label": "Volume",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        },
+        "exp2": {
+          "cc": 4,
+          "channel": 0,
+          "enabled": false,
+          "label": "Wah",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        }
+      },
+      "name": "Set 5"
+    },
+    {
+      "buttons": [
+        {
+          "color": "green",
+          "label": "COM",
+          "mode": "toggle",
+          "cc": 26
+        },
+        {
+          "color": "blue",
+          "label": "SMP",
+          "mode": "toggle",
+          "cc": 25
+        },
+        {
+          "color": "magenta",
+          "label": "MOD",
+          "long": [
+            {
+              "color": "red",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 1
+                }
+              ],
+              "label": "1"
+            },
+            {
+              "color": "green",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 3
+                }
+              ],
+              "label": "2"
+            },
+            {
+              "color": "blue",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 6
+                }
+              ],
+              "label": "4"
+            },
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 9
+                }
+              ],
+              "label": "8"
+            },
+            {
+              "color": "cyan",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 12
+                }
+              ],
+              "label": "16"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "magenta",
+              "label": "MON",
+              "rx_value": 127,
+              "up": [
+                {
+                  "cc": 50,
+                  "type": "cc",
+                  "value": 127
+                }
+              ]
+            },
+            {
+              "color": "magenta",
+              "dim": true,
+              "label": "MOF",
+              "rx_value": 0,
+              "up": [
+                {
+                  "cc": 50,
+                  "type": "cc",
+                  "value": 0
+                }
+              ]
+            }
+          ],
+          "short_cc_receive": 50
+        },
+        {
+          "color": "purple",
+          "label": "DEL",
+          "long_overlay": true,
+          "mode": "toggle"
+        },
+        {
+          "color": "white",
+          "label": "PUP",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_inc"
+                }
+              ],
+              "label": "BUP"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_inc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "green",
+          "label": "GTE",
+          "mode": "toggle",
+          "cc": 22
+        },
+        {
+          "color": "cyan",
+          "label": "EQ",
+          "mode": "toggle",
+          "cc": 63
+        },
+        {
+          "color": "red",
+          "label": "DELAY",
+          "long": [
+            {
+              "color": "purple",
+              "label": "DON",
+              "rx_value": 127,
+              "up": [
+                {
+                  "cc": 28,
+                  "type": "cc",
+                  "value": 127
+                }
+              ]
+            },
+            {
+              "color": "purple",
+              "dim": true,
+              "label": "DOF",
+              "rx_value": 0,
+              "up": [
+                {
+                  "cc": 28,
+                  "type": "cc",
+                  "value": 0
+                }
+              ]
+            }
+          ],
+          "long_cc_receive": 28,
+          "long_overlay": true,
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "blue",
+              "up": [
+                {
+                  "type": "cc_inc"
+                }
+              ]
+            }
+          ],
+          "cc": 31,
+          "cc_min": 0,
+          "cc_max": 13
+        },
+        {
+          "color": "green",
+          "label": "TEST",
+          "mode": "flash",
+          "type": "cc_inc",
+          "cc": 64,
+          "cc_slots": 5,
+          "cc_max": 12,
+          "cc_slot_colors": [
+            "red",
+            "blue",
+            "yellow",
+            "orange",
+            "green"
+          ]
+        },
+        {
+          "color": "white",
+          "label": "PDN",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_dec"
+                }
+              ],
+              "label": "BDN"
+            }
+          ],
+          "mode": "keytimes",
+          "page": 2,
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_dec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encoder": {
+        "cc": 120,
+        "enabled": true,
+        "initial": 0,
+        "label": "Page",
+        "max": 6,
+        "min": 0,
+        "push": {
+          "enabled": true,
+          "label": "Page",
+          "long": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_dec"
+                }
+              ]
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_inc"
+                }
+              ]
+            }
+          ]
+        },
+        "steps": null
+      },
+      "expression": {
+        "exp1": {
+          "cc": 7,
+          "channel": 0,
+          "enabled": true,
+          "label": "Volume",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        },
+        "exp2": {
+          "cc": 4,
+          "channel": 0,
+          "enabled": false,
+          "label": "Wah",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        }
+      },
+      "name": "Set 6"
+    },
+    {
+      "buttons": [
+        {
+          "color": "orange",
+          "label": "COM",
+          "mode": "toggle",
+          "cc": 26
+        },
+        {
+          "color": "blue",
+          "label": "SMP",
+          "mode": "toggle",
+          "cc": 25
+        },
+        {
+          "color": "yellow",
+          "label": "MOD",
+          "long_overlay": true,
+          "mode": "toggle"
+        },
+        {
+          "color": "magenta",
+          "label": "DEL",
+          "mode": "toggle",
+          "cc": 28
+        },
+        {
+          "color": "white",
+          "label": "PUP",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_inc"
+                }
+              ],
+              "label": "BUP"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_inc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "green",
+          "label": "GTE",
+          "mode": "toggle",
+          "cc": 22
+        },
+        {
+          "color": "cyan",
+          "label": "EQ",
+          "mode": "toggle",
+          "cc": 63
+        },
+        {
+          "color": "red",
+          "label": "REV",
+          "mode": "toggle",
+          "cc": 36
+        },
+        {
+          "color": "white",
+          "label": "TAP",
+          "mode": "momentary",
+          "cc": 64
+        },
+        {
+          "color": "white",
+          "label": "PDN",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_dec"
+                }
+              ],
+              "label": "BDN"
+            }
+          ],
+          "mode": "keytimes",
+          "page": 2,
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_dec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encoder": {
+        "cc": 120,
+        "enabled": true,
+        "initial": 0,
+        "label": "Page",
+        "max": 6,
+        "min": 0,
+        "push": {
+          "enabled": true,
+          "color": "white",
+          "label": "Page",
+          "long": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_dec"
+                }
+              ]
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_inc"
+                }
+              ]
+            }
+          ]
+        },
+        "steps": null
+      },
+      "expression": {
+        "exp1": {
+          "cc": 7,
+          "channel": 0,
+          "enabled": true,
+          "label": "Volume",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        },
+        "exp2": {
+          "cc": 4,
+          "channel": 0,
+          "enabled": false,
+          "label": "Wah",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        }
+      },
+      "name": "Set 7"
+    },
+    {
+      "buttons": [
+        {
+          "color": "green",
+          "label": "COM",
+          "mode": "toggle",
+          "cc": 26
+        },
+        {
+          "color": "blue",
+          "label": "SMP",
+          "mode": "toggle",
+          "cc": 25
+        },
+        {
+          "color": "magenta",
+          "label": "MOD",
+          "long": [
+            {
+              "color": "red",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 1
+                }
+              ],
+              "label": "1"
+            },
+            {
+              "color": "green",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 3
+                }
+              ],
+              "label": "2"
+            },
+            {
+              "color": "blue",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 6
+                }
+              ],
+              "label": "4"
+            },
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 9
+                }
+              ],
+              "label": "8"
+            },
+            {
+              "color": "cyan",
+              "down": [
+                {
+                  "cc": 51,
+                  "type": "cc",
+                  "value": 12
+                }
+              ],
+              "label": "16"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "magenta",
+              "label": "MON",
+              "rx_value": 127,
+              "up": [
+                {
+                  "cc": 50,
+                  "type": "cc",
+                  "value": 127
+                }
+              ]
+            },
+            {
+              "color": "magenta",
+              "dim": true,
+              "label": "MOF",
+              "rx_value": 0,
+              "up": [
+                {
+                  "cc": 50,
+                  "type": "cc",
+                  "value": 0
+                }
+              ]
+            }
+          ],
+          "short_cc_receive": 50
+        },
+        {
+          "color": "purple",
+          "label": "DEL",
+          "long": [
+            {
+              "color": "red",
+              "down": [
+                {
+                  "cc": 31,
+                  "type": "cc",
+                  "value": 1
+                }
+              ],
+              "label": "1"
+            },
+            {
+              "color": "green",
+              "down": [
+                {
+                  "cc": 31,
+                  "type": "cc",
+                  "value": 3
+                }
+              ],
+              "label": "2"
+            },
+            {
+              "color": "blue",
+              "down": [
+                {
+                  "cc": 31,
+                  "type": "cc",
+                  "value": 6
+                }
+              ],
+              "label": "4"
+            },
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "cc": 31,
+                  "type": "cc",
+                  "value": 9
+                }
+              ],
+              "label": "8"
+            },
+            {
+              "color": "cyan",
+              "down": [
+                {
+                  "cc": 31,
+                  "type": "cc",
+                  "value": 12
+                }
+              ],
+              "label": "16"
+            }
+          ],
+          "long_overlay": true,
+          "mode": "keytimes",
+          "short": [
+            {
+              "label": "DON",
+              "up": [
+                {
+                  "cc": 28,
+                  "type": "cc",
+                  "value": 127
+                }
+              ]
+            },
+            {
+              "label": "DOF",
+              "up": [
+                {
+                  "cc": 28,
+                  "type": "cc",
+                  "value": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "white",
+          "label": "PUP",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_inc"
+                }
+              ],
+              "label": "BUP"
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_inc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "color": "green",
+          "label": "GTE",
+          "mode": "toggle",
+          "cc": 22
+        },
+        {
+          "color": "cyan",
+          "label": "EQ",
+          "mode": "toggle",
+          "cc": 63
+        },
+        {
+          "color": "red",
+          "label": "DELAY",
+          "long": [
+            {
+              "color": "purple",
+              "label": "DON",
+              "rx_value": 127,
+              "up": [
+                {
+                  "cc": 28,
+                  "type": "cc",
+                  "value": 127
+                }
+              ]
+            },
+            {
+              "color": "purple",
+              "dim": true,
+              "label": "DOF",
+              "rx_value": 0,
+              "up": [
+                {
+                  "cc": 28,
+                  "type": "cc",
+                  "value": 0
+                }
+              ]
+            }
+          ],
+          "long_cc_receive": 28,
+          "long_overlay": true,
+          "mode": "keytimes",
+          "short": [
+            {
+              "color": "blue",
+              "up": [
+                {
+                  "type": "cc_inc"
+                }
+              ]
+            }
+          ],
+          "cc": 31,
+          "cc_min": 1,
+          "cc_max": 13
+        },
+        {
+          "color": "green",
+          "label": "TEST",
+          "mode": "flash",
+          "type": "cc_inc",
+          "cc": 64,
+          "cc_slots": 5,
+          "cc_max": 12,
+          "cc_slot_colors": [
+            "red",
+            "blue",
+            "yellow",
+            "orange",
+            "green"
+          ]
+        },
+        {
+          "color": "white",
+          "label": "PDN",
+          "long": [
+            {
+              "color": "yellow",
+              "down": [
+                {
+                  "step": 4,
+                  "type": "pc_dec"
+                }
+              ],
+              "label": "BDN"
+            }
+          ],
+          "mode": "keytimes",
+          "page": 2,
+          "short": [
+            {
+              "color": "orange",
+              "up": [
+                {
+                  "step": 1,
+                  "type": "pc_dec"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "encoder": {
+        "cc": 120,
+        "enabled": true,
+        "initial": 0,
+        "label": "Page",
+        "max": 6,
+        "min": 0,
+        "push": {
+          "enabled": true,
+          "color": "white",
+          "label": "Page",
+          "long": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_dec"
+                }
+              ]
+            }
+          ],
+          "mode": "keytimes",
+          "short": [
+            {
+              "up": [
+                {
+                  "page_step": 1,
+                  "type": "page_inc"
+                }
+              ]
+            }
+          ]
+        },
+        "steps": null
+      },
+      "expression": {
+        "exp1": {
+          "cc": 7,
+          "channel": 0,
+          "enabled": true,
+          "label": "Volume",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        },
+        "exp2": {
+          "cc": 4,
+          "channel": 0,
+          "enabled": false,
+          "label": "Wah",
+          "max": 127,
+          "min": 0,
+          "polarity": "normal",
+          "threshold": 2
+        }
+      },
+      "name": "Set 8"
+    }
+  ],
+  "usb_drive_name": "MIDICAPTAIN"
+}

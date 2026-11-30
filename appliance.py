@@ -7,6 +7,31 @@ import mididings.engine as engine
 from nicegui import app, ui, run
 import subprocess
 
+# --- Global Configuration ---
+# Midi Device Status
+#TARGET_PORTS = ["PODxt", "rtpmidi", "Fastlane", "Pico", "H4MIDI-WC"]
+TARGET_PORTS = ["rtpmidi", "PODxt",  "Pico", "H4MIDI-WC",] # MIDI Device Status - Define all the MIDI ports you want to track
+
+# Mididings Scene Names
+SCENE_1_TEXT = 'Scene 1: PODxt-DIN, Pod-UI-rtp' # PODxt and UI only
+SCENE_2_TEXT = 'Scene 2: PODxt-USB, Midi Captain-USB, Pod-UI-rtp' # PODxt & MC via usb Note: PODxt echoes CC & PC messages on USB
+SCENE_3_TEXT = 'Scene 3: PODxt-DIN, Midi Captain-DIN, Pod-UI-rtp' # PODxt & MC via DIN
+SCENE_4_TEXT = 'Scene 4: Restart NiceGUI'
+
+# Mididings config
+config(
+    backend='alsa', 
+    client_name = 'appliance',
+    initial_scene = 3,
+    in_ports=['in1-UI', 'in2pod', 'in3mc' ],
+    out_ports = [ 'out1ui', 'out2pod', 'out3mc' ]
+)
+
+# Midi Captain Page Contol
+MC_PAGE_COLOURS = ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey', 'white']
+MC_PAGE_PREFIX = 'Set'
+MC_PAGE_JUMP_CC = 120
+
 
 # ALSA midi routing
 # PODxt via DIN to Pod-UI via rtpmidi
@@ -54,10 +79,7 @@ def route_3():
     subprocess.run(['aconnect', 'appliance:5', 'H4MIDI-WC:0']) # 7. Connect mididings to Midi Captain DIN
 
 
-# MIDI Device Status - Define all the MIDI ports you want to track
-#TARGET_PORTS = ["PODxt", "rtpmidi", "Fastlane", "Pico", "H4MIDI-WC"]
-TARGET_PORTS = ["rtpmidi", "PODxt",  "Pico", "H4MIDI-WC",]
-
+# MIDI Device Status 
 # State dictionary tracks the status of each individual port
 state = {
     "ports_status": {port: False for port in TARGET_PORTS},
@@ -95,15 +117,7 @@ async def midi_port_watcher():
                 state["ports_status"][target] = False
                 
         await asyncio.sleep(2)
-
-# Mididings config
-config(
-    backend='alsa', 
-    client_name = 'appliance',
-    initial_scene = 3,
-    in_ports=['in1-UI', 'in2pod', 'in3mc' ],
-    out_ports = [ 'out1ui', 'out2pod', 'out3mc' ]
-)
+# MIDI Device Status.. Ends
 
 ## PODxt Patch extraction & Decoding from https://github.com/arteme/pod-ui/issues/83
 # CC numbers to extract from the patch dump and re-send as CC events
@@ -158,28 +172,24 @@ def send_delayed_sysex(ev, delay=0.1):
     sysex = SysExEvent(2, [0xf0, 0x00, 0x01, 0x0c, 0x03, 0x75, 0xf7])
     threading.Timer(delay, engine.output_event, args=[sysex]).start()
 
+## PODxt Patch extraction & Decoding.. Ends
 
 # Mididings Scene Control Button Colours
-buttons = {}
+sc_buttons = {}
 
 def select_scene(scene_num: int):
     engine.switch_scene(scene_num)
-    for num, btn in buttons.items():
+    for num, btn in sc_buttons.items():
         btn.props(f'color={"green" if num == scene_num else "grey"}')
 
-# Scene Names
-scene_1_text = 'Scene 1: PODxt-DIN, Pod-UI-rtp' # PODxt and UI only
-scene_2_text = 'Scene 2: PODxt-USB, Midi Captain-USB, Pod-UI-rtp' # PODxt & MC via usb Note: PODxt echoes CC & PC messages on USB
-scene_3_text = 'Scene 3: PODxt-DIN, Midi Captain-DIN, Pod-UI-rtp' # PODxt & MC via DIN
-scene_4_text = 'Scene 4: Restart NiceGUI'
 
-
+# Mididings
 # 1. Define mididings Scenes
 scenes_config = {
-    1: Scene(scene_1_text, [Init(Call(route_1)), # PODxt DIN and UI only
+    1: Scene(SCENE_1_TEXT, [Init(Call(route_1)), # PODxt DIN and UI only
                            ]
             ),
-    2: Scene(scene_2_text, [Init(Call(route_2)), # PODxt & MC via usb Note: PODxt echoes CC & PC messages on USB
+    2: Scene(SCENE_2_TEXT, [Init(Call(route_2)), # PODxt & MC via usb Note: PODxt echoes CC & PC messages on USB
                             PortFilter(2) >> [
                                 Filter(PROGRAM) >> [
                                 (Output(1) // Output(3)),              # 1. Pass the Program Change immediately to PODxt & UI & MC
@@ -193,7 +203,7 @@ scenes_config = {
                                 PortFilter(1) >> Filter(SYSEX) >> Output(2), # Connect UI SYSEX to PODxt
                             ]
             ),
-    3: Scene(scene_3_text, [Init(Call(route_3)), # PODxt & MC via DIN
+    3: Scene(SCENE_3_TEXT, [Init(Call(route_3)), # PODxt & MC via DIN
                             PortFilter([1, 2, 3]) >> Filter(PROGRAM) >> [
                                 Output(1) // Output(2) // Output(3),        # 1. Pass the Program Change immediately to PODxt & UI & MC
                                 Call(send_delayed_sysex, delay=0.1)         # 2. Send SysEx after 100ms (0.1s) # Send Get Edit Buffer to PODxt
@@ -206,8 +216,9 @@ scenes_config = {
                                 ],
                             ]
             ),
-    4: Scene(scene_4_text, Pass(), init_patch=System('echo "new" > restart.py &')),
+    4: Scene(SCENE_4_TEXT, Pass(), init_patch=System('echo "new" > restart.py &')),
 }
+
 
 def start_mididings():
     print("🚀 Starting mididings backend thread...")
@@ -231,8 +242,9 @@ def startup_sequence():
 @ui.page('/')
 def main_page():
     ui.button.default_props('no-caps')
-    ui.label('PODxt Mididings Router').classes('text-lg font-semibold mt-2 mb-1')
+    ui.label('PODxt Patch Extractor & Mididings Router').classes('text-lg font-semibold mt-2 mb-1')
 
+    # Midi Device Status
     with ui.card():
         ui.label('Midi Device Status:').classes('text-lg font-semibold mt-2 mb-1')
     
@@ -248,33 +260,38 @@ def main_page():
                     backward=lambda found: "🟢 Connected" if found else "🔴 Disconnected"
                 ).classes('font-semibold')
 
+    # Middidings Scene Control
     with ui.card():
         ui.label('Mididings Scene Control:').classes('text-lg font-semibold mt-2 mb-1')
         with ui.column():
            
-            buttons[1] = ui.button(scene_1_text, color=None, on_click=lambda: select_scene(1))
-            buttons[2] = ui.button(scene_2_text, color=None, on_click=lambda: select_scene(2))
-            buttons[3] = ui.button(scene_3_text, color=None, on_click=lambda: select_scene(3))
+            sc_buttons[1] = ui.button(SCENE_1_TEXT, color=None, on_click=lambda: select_scene(1))
+            sc_buttons[2] = ui.button(SCENE_2_TEXT, color=None, on_click=lambda: select_scene(2))
+            sc_buttons[3] = ui.button(SCENE_3_TEXT, color=None, on_click=lambda: select_scene(3))
             
-            ui.button(scene_4_text, on_click=lambda: engine.switch_scene(4), color='red').props('outline')
+            ui.button(SCENE_4_TEXT, on_click=lambda: engine.switch_scene(4), color='red').props('outline')
             
             # Set initial state ?? double trigger issue Both startup and UI initialization call switch_scene():
             select_scene(engine.current_scene())
 
-
-    colours = ['red', 'orange', 'yellow', 'green', 'blue', 'magenta', 'grey', 'white']
-
+    
+    # Midi Captain Page Contol
+    #mc_page_colours = ['red', 'orange', 'yellow', 'green', 'blue', 'magenta', 'grey', 'white']
+    #mc_page_prefix = 'Set'
+    #mc_page_jump_cc = 120
+    
     with ui.card():
-        ui.label('Midi Captain Page Control:').classes('text-lg font-semibold mt-2 mb-1')
+        ui.label(f'Midi Captain Page Jump Control: (CC {MC_PAGE_JUMP_CC})').classes('text-lg font-semibold mt-2 mb-1')
         with ui.grid(columns=4):
             # CtrlEvent(port, channel, controller_number, value)
-            for i, colour in enumerate(colours):
+            for i, colour in enumerate(MC_PAGE_COLOURS):
                 ui.button(
-                    f'Set {i + 1}',
-                    on_click=lambda val=i: engine.output_event(CtrlEvent(3, 1, 120, val)),
+                    f'{MC_PAGE_PREFIX} {i + 1}',                                                        # 'Set' is button text, Could be anything eg f'Page {i + 1}'
+                    on_click=lambda val=i: engine.output_event(CtrlEvent(3, 1, MC_PAGE_JUMP_CC, val)), # ( op port 3 out3mc, midi channel 1, Page change CC 120, val is page number)
                     color=colour
                 ).props('text-color=black').classes('!text-black')
-
+    
+    # Midi Captain Page Contol... Ends
 
 # 4. Strict process guard for the UI runner
 if __name__ in {"__main__", "__mp_main__"}:

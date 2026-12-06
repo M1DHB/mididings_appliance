@@ -2,7 +2,7 @@
 **A mididings PODxt Patch Extractor & Router appliance running on a minimal headless Debian install on AMD Thin Client Hardware.**
 **A NiceGUI GUI which shows up in your web browser.**
 
-**appliancePlus.py New Feature - Patch Save and Restore. Details & Screenshot below**
+## appliancePlus.py New Feature - Patch Save and Restore. Details & Screenshot below
 
 My use case is to use mididings to initiate and decode Line 6 PODxt Patch Dumps and route selected CCs to a [Paint Audio](https://paintaudio.com/) Midi Captain foot
 controller running [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware.
@@ -47,6 +47,22 @@ Google helped me untangle my rubbish Python code :)
 
 I have a GUI using [NiceGUI](https://nicegui.io/) to control mididings scenes and also switch Midi Captain Pages.
 
-#AppliancePlus
+## AppliancePlus
 
-<img width="406" height="810" alt="Screenshot 2026-11-29 204752" src="https://github.com/user-attachments/assets/1c77bd59-f3a9-4eb5-a5bf-373ec91fee48" />
+The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/blob/main/appliancePlus.py) Version has an extra feature for backup and restore of individual PODxt patch dumps.
+This leverages the existing patch CC extraction process to enhances the [pod-ui](https://github.com/arteme/pod-ui) Save/Restore functionality.
+
+<img width="502" height="813" alt="NiceDingsNew" src="https://github.com/user-attachments/assets/06dd0a16-8a2f-4c7f-9161-1a3fde435df8" />
+<img width="494" height="619" alt="NiceDingsPlus" src="https://github.com/user-attachments/assets/97a2524f-6b6f-4961-a56b-0bb5e4f46fb3" />
+
+## appliancePlus.py Restore Process Notes
+**How the Restore Process Works Step-by-Step**
+
+1. Transmission to the Active Edit Buffer. When you click Load in NiceGUI, mididings transmits the .syx bytes to out2pod. The PODxt immediately loads those parameters into its live RAM Edit Buffer, updates the LCD screen with the restored patch name, and changes your active sound right away—without overwriting whatever preset is stored underneath in flash memory.
+2. Temporary State (Safe for Auditioning). While the tone sits in the Edit Buffer, you can play it, tweak knobs, or load different archived .syx patches one after another to audition them. However, if you turn the Select knob, send a MIDI Program Change, or power off the PODxt before saving, the restored tone is discarded and the slot reverts to what was originally saved there.
+3. Permanent Flash Save on the Hardware. To write the restored tone permanently into one of the PODxt's 128 memory slots (01A–32D):
+- Select the destination slot first (or pick it during the save prompt) so you don't accidentally overwrite a preset you want to keep.
+- Press the Save button once on the PODxt front panel to enter the Save screen (you can turn Select here if you want to change the target bank/channel slot, or Effect Tweak to rename it).
+- Press Save a second time to commit the Edit Buffer to permanent flash memory.
+
+

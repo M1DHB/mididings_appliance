@@ -2,7 +2,7 @@
 **A mididings PODxt Patch Extractor & Router appliance running on a minimal headless Debian install on AMD Thin Client Hardware.**
 **A NiceGUI GUI which shows up in your web browser.**
 
-## appliancePlus New Feature Patch Save and Restore. Details & Screenshot below [Go to Real Cool Heading section](#real-cool-heading)
+# appliancePlus New Feature Patch Save and Restore. Details & Screenshot below [below](#AppliancePlus)
 
 My use case is to use mididings to initiate and decode Line 6 PODxt Patch Dumps and route selected CCs to a [Paint Audio](https://paintaudio.com/) Midi Captain foot
 controller running [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware.
@@ -47,6 +47,6 @@ Google helped me untangle my rubbish Python code :)
 
 I have a GUI using [NiceGUI](https://nicegui.io/) to control mididings scenes and also switch Midi Captain Pages.
 
-#Real Cool Heading
+#AppliancePlus
 
 <img width="406" height="810" alt="Screenshot 2026-11-29 204752" src="https://github.com/user-attachments/assets/1c77bd59-f3a9-4eb5-a5bf-373ec91fee48" />

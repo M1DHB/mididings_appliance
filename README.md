@@ -2,7 +2,7 @@
 **A mididings PODxt Patch Extractor & Router appliance running on a minimal headless Debian install on AMD Thin Client Hardware.**
 **A NiceGUI GUI which shows up in your web browser.**
 
-## appliancePlus.py New Feature - Patch Save and Restore. Details & Screenshot [below](https://github.com/M1DHB/mididings_appliance/edit/main/README.md#applianceplus)
+## appliancePlus.py New Feature - Patch Save and Restore. Details & Screenshot [below](https://github.com/M1DHB/mididings_appliance/tree/main#applianceplus)
 
 My use case is to use mididings to initiate and decode Line 6 PODxt Patch Dumps and route selected CCs to a [Paint Audio](https://paintaudio.com/) Midi Captain foot
 controller running [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware.

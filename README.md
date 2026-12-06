@@ -51,6 +51,7 @@ I have a GUI using [NiceGUI](https://nicegui.io/) to control mididings scenes an
 
 The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/blob/main/appliancePlus.py) Version has an extra feature for backup and restore of individual PODxt patch dumps.
 This leverages the existing patch CC extraction process to enhances the [pod-ui](https://github.com/arteme/pod-ui) Save/Restore functionality.
+(The Google Gemini AI did most of this part of the code.)
 
 <img width="502" height="813" alt="NiceDingsNew" src="https://github.com/user-attachments/assets/06dd0a16-8a2f-4c7f-9161-1a3fde435df8" />
 <img width="494" height="619" alt="NiceDingsPlus" src="https://github.com/user-attachments/assets/97a2524f-6b6f-4961-a56b-0bb5e4f46fb3" />

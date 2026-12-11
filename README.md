@@ -22,7 +22,7 @@ And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-capta
 
 **Control PODxt** with [MIDI Captain Max config file - works with MCM v1.16.0-beta.1 firmware](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json)
 
-**Hardware** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/mididings_appliance_setup.txt)
+**Hardware** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/docs/mididings_appliance_setup.txt)
 
 Clean [appliance.py](https://github.com/M1DHB/mididings_appliance/blob/main/appliance.py) code.
 

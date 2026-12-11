@@ -24,7 +24,7 @@ And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-capta
 
 **Hardware** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/docs/mididings_appliance_setup.txt)
 
-Clean [appliance.py](https://github.com/M1DHB/mididings_appliance/blob/main/appliance.py) code.
+Original Version 1 script [appliance.py](https://github.com/M1DHB/mididings_appliance/blob/main/version-1/appliance.py) code.
 
 The [applianceDebug.py](https://github.com/M1DHB/mididings_appliance/blob/main/archive/applianceDebug.py) file is a very rough working version. It's not tidy at all and has debug bits left in.
 It might be a useful framework for other mididings applications.

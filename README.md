@@ -20,16 +20,16 @@ The USB setup is neat because it powers the MIDI Captain footswitch.
 
 And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware is awsome.
 
-**Control PODxt** with [MIDI Captain Max config file - works with MCM v1.16.0-beta.1 firmware](https://github.com/M1DHB/mididings_appliance/blob/main/config.json)
+**Control PODxt** with [MIDI Captain Max config file - works with MCM v1.16.0-beta.1 firmware](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json)
 
 **Hardware** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/mididings_appliance_setup.txt)
 
 Clean [appliance.py](https://github.com/M1DHB/mididings_appliance/blob/main/appliance.py) code.
 
-The [applianceDebug.py](https://github.com/M1DHB/mididings_appliance/blob/main/applianceDebug.py) file is a very rough working version. It's not tidy at all and has debug bits left in.
+The [applianceDebug.py](https://github.com/M1DHB/mididings_appliance/blob/main/archive/applianceDebug.py) file is a very rough working version. It's not tidy at all and has debug bits left in.
 It might be a useful framework for other mididings applications.
 
-Of course you can run the script directly on a [Linux machine](https://github.com/M1DHB/mididings_appliance/blob/main/DingsLinux.png). 
+Of course you can run the script directly on a [Linux machine](https://github.com/M1DHB/mididings_appliance/blob/main/docs/DingsLinux.png). 
 
 There are some small niggles but this works OK for me.
 You can add more mididings scenes and routings to suit your own setup. The comments in the script help with this.

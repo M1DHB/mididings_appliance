@@ -49,7 +49,7 @@ I have a GUI using [NiceGUI](https://nicegui.io/) to control mididings scenes an
 
 ## AppliancePlus
 
-The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/blob/main/appliancePlus.py) Version has an extra feature for backup and restore of individual PODxt patch dumps.
+The [appliancePlus.py](https://[github.com/M1DHB/mididings_appliance/blob/main/appliancePlus.py](https://github.com/M1DHB/mididings_appliance/releases)) Version works with POD 2.0, PODxt & (probably Bass PODxt) also offers backup and restore of individual POD patch dumps. PS There is a dinky TAP TEMPO feature.
 This leverages the existing patch CC extraction process to enhances the [pod-ui](https://github.com/arteme/pod-ui) Save/Restore functionality.
 (The Google AI contributed most of this part of the code.)
 

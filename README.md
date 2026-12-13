@@ -60,8 +60,8 @@ The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/releases) Ve
 This leverages the existing patch CC extraction process to enhances the [pod-ui](https://github.com/arteme/pod-ui) Save/Restore functionality.
 (The Google AI contributed most of this part of the code.)
 
-<img width="724" height="1080" alt="NiceDingsP1" src="https://github.com/user-attachments/assets/b8cbf3dd-1856-4e9a-a812-180ff3ad395d" />
-<img width="714" height="1080" alt="NiceDingsP2" src="https://github.com/user-attachments/assets/428e1f09-f409-47bd-8d87-b7c6b2d2d772" />
+<img width="730" height="1080" alt="NiceDingsP1" src="https://github.com/user-attachments/assets/a196d9c6-b1da-4550-ba16-53ddae694423" />
+<img width="724" height="1080" alt="NiceDingsP2" src="https://github.com/user-attachments/assets/b2210879-3247-4b1b-93b5-e0e594cf0920" />
 
 ## appliancePlus.py Restore Process Notes
 **How the Restore Process Works Step-by-Step**

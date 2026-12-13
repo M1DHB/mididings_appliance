@@ -9,7 +9,7 @@ controller running [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-
 **The Midi Captain LED's & Switches synchronised with PODxt and [pod-ui](https://github.com/arteme/pod-ui) when the Patch is changed.**
 
 I decided to use a dedicated headless Linux box because I'm using Windows for my setup and mididings is only available on Linux.
-I run [pod-ui](https://github.com/arteme/pod-ui) on Windows 11 (my DAW and everything else is on W11) and connect to the Linux box with rtp-midi over my LAN. I run the appliance.py script as a systemd service.
+I run [pod-ui](https://github.com/arteme/pod-ui) on Windows 11 (my DAW and everything else is on W11) and connect to the Linux box with rtp-midi over my LAN. (see note on rtpmidi)I run the appliance.py script as a systemd service.
 
 I use different mididings scenes to setup the routing and decoding depending on how things are connected. (The PODxt output on USB echoes CC and PC messages but not on DIN)
 
@@ -20,9 +20,13 @@ The USB setup is neat because it powers the MIDI Captain footswitch.
 
 And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware is awsome.
 
-**Control PODxt** with [MIDI Captain Max config file - works with MCM v1.16.0-beta.1 firmware](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json)
+**Control PODxt Bass PODxt & POD 2.0** with [MIDI Captain Max config file - works with MCM v1.16.0-beta.1 firmware](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json)
 
 **Hardware** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/docs/mididings_appliance_setup.txt)
+
+**pod-ui over rtpmidi** For my setup I run pod-ui on Windows 11 and my PODS and Midi Captain are connected to my Debian box runing this appliance script. pod-ui dowmloads all the patches as a midi SySex dump. This works fine over rtpmidi for PODxt but not for POD 2.0. The 2.0 patches come down in one big dump. I patched rtpmidid to fix this (see )
+
+
 
 Original Version 1 script [appliance.py](https://github.com/M1DHB/mididings_appliance/blob/main/version-1/appliance.py) code.
 
@@ -31,7 +35,6 @@ It might be a useful framework for other mididings applications.
 
 Of course you can run the script directly on a [Linux machine](https://github.com/M1DHB/mididings_appliance/blob/main/docs/DingsLinux.png). 
 
-There are some small niggles but this works OK for me.
 You can add more mididings scenes and routings to suit your own setup. The comments in the script help with this.
 
 # I had lots of assistance:

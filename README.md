@@ -56,8 +56,17 @@ I have a GUI using [NiceGUI](https://nicegui.io/) to control mididings scenes an
 
 ## AppliancePlus
 
-The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/releases) Version works with POD 2.0, PODxt & (probably Bass PODxt) also offers backup and restore of individual POD patch dumps. PS There is a dinky TAP TEMPO feature.
-This leverages the existing patch CC extraction process to enhances the [pod-ui](https://github.com/arteme/pod-ui) Save/Restore functionality.
+The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/releases) Version works with POD 2.0, PODxt & (probably Bass PODxt)
+
+**Midi Device Status:**
+
+**Mididings Scene Control:** Handles routing and remembers the last scene selected after restart. Detects connected POD type.
+
+**Midi Captain Page Jump Control:** Switches Midi Captain Max Pages and follows footswitch changes. Refreshes CC op for MC LEDs
+
+**Tap Tempo Control:** Sets POD Tap Tempo numerically. 
+
+**POD Patch Archive (Manual Backup & Restore):** Provides a basic Patch Save/Restore functionality. Patch Data saved as a .syx file paired with a .json file. 
 (The Google AI contributed most of this part of the code.)
 
 <img width="730" height="1080" alt="NiceDingsP1" src="https://github.com/user-attachments/assets/a196d9c6-b1da-4550-ba16-53ddae694423" />

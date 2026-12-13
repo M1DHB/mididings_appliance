@@ -20,7 +20,7 @@ The USB setup is neat because it powers the MIDI Captain footswitch.
 
 And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware is awsome.
 
-**Control PODxt Bass PODxt & POD 2.0** with **Midi Captain Max** [std 10 config file](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json])
+**Control PODxt Bass PODxt & POD 2.0** with **Midi Captain Max** [std 10 config file](https://github.com/M1DHB/mididings_appliance/blob/main/docs/std10-W-B17-PODxt-POD2-8P.json)
 
 **Hardware** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/docs/mididings_appliance_setup.txt)
 

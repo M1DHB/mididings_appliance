@@ -62,7 +62,7 @@ The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/releases) Ve
 
 **Mididings Scene Control:** Handles routing and remembers the last scene selected after restart. Detects connected POD type.
 
-**Midi Captain Page Jump Control:** Switches Midi Captain Max Pages and follows footswitch changes. Refreshes CC op for MC LEDs
+**Midi Captain Page Jump Control:** Switches Midi Captain Max Pages and follows footswitch changes and refreshes MC LEDs See [std 10 config file](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json])
 
 **Tap Tempo Control:** Sets POD Tap Tempo numerically. 
 

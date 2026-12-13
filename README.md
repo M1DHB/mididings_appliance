@@ -26,7 +26,7 @@ And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-capta
 
 **Pod-ui over rtpmidi** For my setup I run pod-ui on Windows 11 and my PODS and Midi Captain are connected to my Debian box running this appliance script.
 
-pod-ui dowmloads all the patches as a series of midi SySex dumps. This works fine over rtpmidi for PODxt but not for POD 2.0. The 2.0 patches come down in one big dump. I patched rtpmidid to fix this (see ).
+pod-ui dowmloads all the patches as a series of midi SySex dumps. This works fine over rtpmidi for PODxt but not for POD 2.0. The 2.0 patches come down in one big dump. I patched rtpmidid to fix this [see](https://github.com/M1DHB/mididings_appliance/blob/main/docs/rtpmidid-sysex-patch-procedure.md).
 
 Alternatively you can run everything on your Linux machine (like a normal person) or connect to pod-ui via midi DIN.
 

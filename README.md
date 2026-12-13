@@ -20,11 +20,11 @@ The USB setup is neat because it powers the MIDI Captain footswitch.
 
 And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware is awsome.
 
-**Control PODxt Bass PODxt & POD 2.0** with [MIDI Captain Max config file - works with MCM v1.16.0-beta.1 firmware](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json)
+**Control PODxt Bass PODxt & POD 2.0** with **Midi Captain Max** [std 10 config file](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json])
 
 **Hardware** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/docs/mididings_appliance_setup.txt)
 
-**pod-ui over rtpmidi** For my setup I run pod-ui on Windows 11 and my PODS and Midi Captain are connected to my Debian box running this appliance script.
+**Pod-ui over rtpmidi** For my setup I run pod-ui on Windows 11 and my PODS and Midi Captain are connected to my Debian box running this appliance script.
 
 pod-ui dowmloads all the patches as a series of midi SySex dumps. This works fine over rtpmidi for PODxt but not for POD 2.0. The 2.0 patches come down in one big dump. I patched rtpmidid to fix this (see ).
 

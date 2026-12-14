@@ -6,7 +6,7 @@
 
 My use case is to use mididings to initiate and decode Line 6 PODxt Patch Dumps and route selected CCs to a [Paint Audio](https://paintaudio.com/) Midi Captain foot
 controller running [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-captain-max) firmware.
-**The Midi Captain LED's & Switches synchronised with PODxt and [pod-ui](https://github.com/arteme/pod-ui) when the Patch is changed.**
+**The Midi Captain LED's & Switches are synchronised with PODxt and [pod-ui](https://github.com/arteme/pod-ui) when the Patch is changed.**
 
 I decided to use a dedicated headless Linux box because I'm using Windows for my setup and mididings is only available on Linux.
 I run [pod-ui](https://github.com/arteme/pod-ui) on Windows 11 (my DAW and everything else is on W11) and connect to the Linux box with rtp-midi over my LAN. (see note on rtpmidi)I run the appliance.py script as a systemd service.
@@ -62,7 +62,7 @@ The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/releases) Ve
 
 **Mididings Scene Control:** Handles routing and remembers the last scene selected after restart. Detects connected POD type.
 
-**Midi Captain Page Jump Control:** Switches Midi Captain Max Pages and follows footswitch changes and refreshes MC LEDs See [std 10 config file](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json])
+**Midi Captain Page Jump Control:** Switches Midi Captain Max Pages - Footswitch button (10) sends CC Page Jump to the appliancePlus which echo's this back to the MC, changes the page and refreshes MC LEDs See [std 10 config file](https://github.com/M1DHB/mididings_appliance/blob/main/docs/config.json])
 
 **Tap Tempo Control:** Sets POD Tap Tempo numerically. 
 

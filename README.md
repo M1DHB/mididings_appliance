@@ -24,11 +24,11 @@ And of course [Midi Captain MAX](https://github.com/MC-Music-Workshop/midi-capta
 
 **Hardware:** [Detailed steps for setting up the thin client, installing mididings under uv and details of the hardware.](https://github.com/M1DHB/mididings_appliance/blob/main/docs/mididings_appliance_setup.txt)
 
-**Pod-ui over rtpmidi:** For my setup I run pod-ui on Windows 11 and my PODS and Midi Captain are connected to my Debian box running this appliance script.
+**Pod-ui over rtpmidi:** For my setup I run pod-ui on Windows 11 and my PODS and Midi Captain are connected to my Debian box running this appliance script. I use [davidmoreno's rtpmidid](https://github.com/davidmoreno/rtpmidid). On the Windows machine I use [tobias-erichsen's rtpMIDI](https://www.tobias-erichsen.de/software/rtpmidi.html)
 
-pod-ui dowmloads all the patches as a series of midi SySex dumps. This works fine over rtpmidi for PODxt but not for POD 2.0. The 2.0 patches come down in one big dump. I patched rtpmidid to fix this [see](https://github.com/M1DHB/mididings_appliance/blob/main/docs/rtpmidid-sysex-patch-procedure.md).
+pod-ui dowmloads all the patches as a series of midi SySex dumps. This works fine over rtpmidi for PODxt but not for POD 2.0. The 2.0 patches come down in one big dump. I patched rtpmidid to fix this [see Large SysEx Patch & Build Procedure](https://github.com/M1DHB/mididings_appliance/blob/main/docs/rtpmidid-sysex-patch-procedure.md).
 
-Alternatively you can run everything on your [Linux machine](https://github.com/M1DHB/mididings_appliance/blob/main/docs/DingsLinux.png) (like a normal person) or connect to pod-ui via midi DIN.
+**Linux workstation or Laptop:** Alternatively you can run everything on your [Linux machine](https://github.com/M1DHB/mididings_appliance/blob/main/docs/DingsLinux.png) (like a normal person) or connect to pod-ui via midi DIN.
 
 **Routing & Scenes:**  You can add more mididings scenes and routings to suit your own setup. It's fiddly but the comments in the script help with this.
 

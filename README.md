@@ -75,7 +75,7 @@ The [appliancePlus.py](https://github.com/M1DHB/mididings_appliance/releases) Ve
 - Press the Save button once on the PODxt front panel to enter the Save screen (you can turn Select here if you want to change the target bank/channel slot, or Effect Tweak to rename it).
 - Press Save a second time to commit the Edit Buffer to permanent flash memory.
 
-## The combination :) ##
+## The POD-UI - AppliancePlus combination :) ##
 <img width="1920" height="1080" alt="BothW11" src="https://github.com/user-attachments/assets/4f91e53f-43b9-4f77-8ca0-dae22cff89d8" />
 
 

@@ -9,17 +9,32 @@ import json
 import re
 from datetime import datetime, timezone
 import time
+import tempfile
 import threading
 import asyncio
 from mididings import *
-from mididings.event import CtrlEvent, ProgramEvent, SysExEvent
+from mididings.event import CtrlEvent, SysExEvent
 from mididings import run as mididings_run
 import mididings.engine as engine
 from nicegui import app, ui, run
 import subprocess
-from pod_state import send_pod_inquiry, connected_pod, handle_sysex_reply, reset_pod_state
+from pod_state import (
+    DEVICES,
+    DEVICE_BADGE_COLORS,
+    DEVICE_ID_MAP,
+    connected_pod,
+    handle_sysex_reply,
+    reset_pod_state,
+    send_pod_inquiry,
+)
+
 
 # --- Global Configuration ---
+NICE_GUI_PORT = 8080
+# PODxt & Bass PODxt Patch Archive & Restore
+ARCHIVE_DIR = str(BASE_DIR / "pod_archive")
+os.makedirs(ARCHIVE_DIR, exist_ok=True)
+
 # Midi Device Status - Track both PODxt and Bass PODxt alongside other interfaces
 TARGET_PORTS = ["rtpmidi", "PODxt", "Bass PODxt", "Pico", "H4MIDI-WC"]
 
@@ -37,11 +52,12 @@ SCENE_6_TEXT = 'Scene 6: POD 2.0-DIN, Midi Captain-USB, Pod-UI-DIN'
 SCENE_7_TEXT = 'Scene 7: Restart NiceGUI'
 
 # Mididings config
+"""# Configure standalone mididings ALSA client with named ports matching pod_stateR2 """
 config(
     backend='alsa',
     client_name='appliance',
     initial_scene=INITIAL_SCENE,
-    in_ports=['in1-UI', 'in2pod', 'in3mc'],
+    in_ports=['in1UI', 'in2pod', 'in3mc'],
     out_ports=['out1ui', 'out2pod', 'out3mc']
 )
 
@@ -53,17 +69,6 @@ MC_PAGE_NAMES = [
 MC_COLUMN_NO = 4
 MC_PAGE_PREFIX = 'Set'
 MC_PAGE_JUMP_CC = 120
-
-# PODxt & Bass PODxt Patch Archive & Restore
-#ARCHIVE_DIR = "podxt_archive"
-ARCHIVE_DIR = str(BASE_DIR / "pod_archive")
-os.makedirs(ARCHIVE_DIR, exist_ok=True)
-
-DEVICE_BADGE_COLORS = {
-                'PODxt': 'teal',
-                'Bass PODxt': 'purple',
-                'POD 2.0': 'orange',
-            }
 
 
 def get_alsa_midi_ports():
@@ -83,7 +88,7 @@ def get_active_pod_usb_port() -> str: ## Routing Helper for USB If any!
 
 
 # ALSA midi routing
-# PODxt / Bass PODxt via DIN to Pod-UI via rtpmidi
+# POD via DIN to Pod-UI via rtpmidi
 def route_1():
     subprocess.run(['aconnect', '-x'])
     #subprocess.run(['aconnect', 'rtpmidid:2', 'H4MIDI-WC:1'])
@@ -116,7 +121,7 @@ def route_3():
     subprocess.run(['aconnect', 'appliance:5', 'H4MIDI-WC:0'])
 
 
-# PODxt / Bass PODxt DIN, Midi Captain DIN and Pod-UI via rtpmidi
+# POD via DIN, Midi Captain DIN and Pod-UI via rtpmidi
 def route_4():
     subprocess.run(['aconnect', '-x'])
     subprocess.run(['aconnect', 'rtpmidid:2', 'appliance:0'])
@@ -126,7 +131,7 @@ def route_4():
     subprocess.run(['aconnect', 'appliance:4', 'H4MIDI-WC:1'])
     subprocess.run(['aconnect', 'appliance:5', 'H4MIDI-WC:0'])
 
-# PODxt / Bass PODxt DIN, Midi Captain USB and Pod-UI via rtpmidi
+# POD via DIN, Midi Captain USB and Pod-UI via rtpmidi
 def route_5():
     subprocess.run(['aconnect', '-x'])
     subprocess.run(['aconnect', 'rtpmidid:2', 'appliance:0'])
@@ -152,11 +157,6 @@ state = {
     "ports_status": {port: False for port in TARGET_PORTS},
     "available_ports": []
 }
-
-async def probe_for_pod():
-    # Give mididings thread a moment to finish initializing ports
-    await asyncio.sleep(0.5)
-    send_pod_inquiry(out_port=2)
 
 async def midi_port_watcher():
     """Background loop that periodically checks for multiple MIDI ports via ALSA's aconnect."""
@@ -184,6 +184,34 @@ async def midi_port_watcher():
 
         await asyncio.sleep(2)
 
+## POD ID
+_rescan_lock = threading.Lock()
+_rescan_timer: threading.Timer | None = None
+
+
+def trigger_pod_rescan(delay: float = 0.25):
+    """Resets POD state and schedules a single inquiry after ALSA routing settles."""
+    global _rescan_timer
+    with _rescan_lock:
+        if _rescan_timer is not None:
+            _rescan_timer.cancel()
+            _rescan_timer = None
+
+        reset_pod_state()
+
+        #timer = threading.Timer(delay, send_pod_inquiry, kwargs={"out_port": 2})
+        timer = threading.Timer(delay, send_pod_inquiry)
+        timer.daemon = True
+        timer.start()
+        _rescan_timer = timer
+
+
+## Rescan for POD on Scene after Change routing
+def run_route_and_scan(route_fn):
+    def _runner():
+        route_fn()
+        trigger_pod_rescan()
+    return _runner
 
 ## PODxt & Bass PODxt Patch Extraction & Decoding
 CC_LIST = [
@@ -209,13 +237,6 @@ POD2_ADDR_TO_CC = {
 }
 
 OUTPUT_CHANNEL = 1
-
-# Device IDs:
-DEVICE_ID_MAP = {
-    0x01: "POD 2.0",
-    0x03: "PODxt",
-    0x04: "Bass PODxt",
-}
 
 PODXT_DUMP_HEADER = [0xF0, 0x00, 0x01, 0x0C, 0x03, 0x74]
 BASS_PODXT_DUMP_HEADER = [0xF0, 0x00, 0x01, 0x0C, 0x04, 0x74]
@@ -252,42 +273,33 @@ def extract_ccs(ev):
     print("extracting CCs")
     return events
 
-# Map detected model names to their Edit Buffer Request SysEx ID byte
-EDIT_BUFFER_ID_MAP = {
-    "PODxt": 0x03,
-    "PODxt Pro / Live": 0x03,
-    "Bass PODxt": 0x04,
-    "Bass PODxt Pro": 0x04,
-    "Bass PODxt Live": 0x04,
-}
-
 
 def request_active_edit_buffer():
-    """Sends a targeted Edit Buffer request based on connected_pod, or falls back safely."""
-    model = connected_pod.get("model")
-    dev_id = EDIT_BUFFER_ID_MAP.get(model)
+    """Sends a targeted Edit Buffer request on 'out2pod' based on connected_pod."""
+    if not engine.active():
+        return
 
-    if dev_id is not None:
-        engine.output_event(SysExEvent(2, [0xF0, 0x00, 0x01, 0x0C, dev_id, 0x75, 0xF7]))
-    elif model in ("POD 2.0", "POD / POD 2.0 / POD Pro"):
+    dev_id = connected_pod.get("sysex_id")
+
+    if dev_id in (0x03, 0x04):
+        engine.output_event(SysExEvent("out2pod", [0xF0, 0x00, 0x01, 0x0C, dev_id, 0x75, 0xF7]))
+    elif dev_id == 0x01:
         legacy_id = connected_pod.get("legacy_id", 0x01)
-        engine.output_event(SysExEvent(2, [0xF0, 0x00, 0x01, 0x0C, legacy_id, 0x00, 0x01, 0xF7]))
+        engine.output_event(SysExEvent("out2pod", [0xF0, 0x00, 0x01, 0x0C, legacy_id, 0x00, 0x01, 0xF7]))
     else:
-        engine.output_event(SysExEvent(2, [0xF0, 0x00, 0x01, 0x0C, 0x03, 0x75, 0xF7]))
-        threading.Timer(
+        engine.output_event(SysExEvent("out2pod", [0xF0, 0x00, 0x01, 0x0C, 0x03, 0x75, 0xF7]))
+        t = threading.Timer(
             0.15,
-            engine.output_event,
-            args=[SysExEvent(2, [0xF0, 0x00, 0x01, 0x0C, 0x04, 0x75, 0xF7])]
-        ).start()
-
-
-def emit_edit_buffer_requests():
-    """Sends 'Get Edit Buffer' request for the currently detected POD."""
-    request_active_edit_buffer()
+            lambda: engine.active() and engine.output_event(
+                SysExEvent("out2pod", [0xF0, 0x00, 0x01, 0x0C, 0x04, 0x75, 0xF7])
+            ),
+        )
+        t.daemon = True
+        t.start()
 
 
 def send_delayed_sysex(ev, delay=0.1):
-    threading.Timer(delay, emit_edit_buffer_requests).start()
+    threading.Timer(delay, request_active_edit_buffer).start()
 
 
 # Thread-safe buffer updated ONLY when manual_capture_armed is True
@@ -295,7 +307,7 @@ syx_archive_state = {
     "manual_capture_armed": False,
     "latest_bytes": None,
     "detected_name": "",
-    "detected_device": "PODxt",
+    "detected_device": "Unknown",
     "last_updated": "None yet",
     "lock": threading.Lock(),
 }
@@ -304,7 +316,7 @@ def detect_device_from_syx(raw: bytes) -> str:
     """Identifies POD 2.0, PODxt, or Bass PODxt from byte 4 of the Line 6 SysEx header."""
     if len(raw) > 5 and raw[:4] == b"\xf0\x00\x01\x0c":
         return DEVICE_ID_MAP.get(raw[4], f"Unknown (0x{raw[4]:02X})")
-    return "PODxt"
+    return "Unknown"
 
 def decode_pod2_nibbles(nibble_bytes: bytes) -> bytes:
     """Combines pairs of [high_nibble, low_nibble] bytes into actual 8-bit bytes."""
@@ -371,9 +383,50 @@ def list_archived_patches():
                 print(f"Error reading {fname}: {e}")
     return patches
 
+def _safe_archive_path(filename: str) -> Path:
+    """Resolves a filename strictly inside ARCHIVE_DIR, stripping any directory parts."""
+    safe_name = Path(filename).name
+    if not safe_name or safe_name in {".", ".."}:
+        raise ValueError(f"Invalid archive filename: {filename!r}")
+    return Path(ARCHIVE_DIR) / safe_name
+
+def _build_unique_slug(device: str, clean_name: str) -> tuple[str, str]:
+    """Returns (unique_slug, display_name), appending _2 / (2) on collision."""
+    prefix = DEVICES.get(device, {}).get("prefix", "pod_")
+
+    sanitized = re.sub(r"[^a-zA-Z0-9_-]+", "_", clean_name).strip("_")
+    if not sanitized:
+        sanitized = datetime.now().strftime("Patch_%Y%m%d_%H%M%S")
+
+    base_slug = f"{prefix}{sanitized}"
+    slug = base_slug
+    display_name = clean_name
+    counter = 2
+
+    while (Path(ARCHIVE_DIR) / f"{slug}.syx").exists() or (Path(ARCHIVE_DIR) / f"{slug}.json").exists():
+        slug = f"{base_slug}_{counter}"
+        display_name = f"{clean_name} ({counter})"
+        counter += 1
+
+    return slug, display_name
+
+def _atomic_write_bytes(target: Path, data: bytes) -> None:
+    """Writes bytes via a temp file in the same directory + fsync + atomic rename."""
+    fd, tmp_name = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".tmp")
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, target)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
 
 def save_current_patch(name: str, description: str, packs: str) -> tuple[bool, str]:
-    """Saves the manually captured .syx dump and JSON metadata to disk."""
+    """Saves the manually captured .syx dump and JSON metadata atomically."""
     with syx_archive_state["lock"]:
         raw = syx_archive_state["latest_bytes"]
         device = syx_archive_state["detected_device"]
@@ -382,24 +435,15 @@ def save_current_patch(name: str, description: str, packs: str) -> tuple[bool, s
         return False, "No manual capture buffered yet. Click 'Capture Current Tone' first."
 
     clean_name = name.strip() or datetime.now().strftime("Patch_%Y%m%d_%H%M%S")
-    prefix_map = {
-       "Bass PODxt": "bass_",
-       "POD 2.0": "pod2_",
-       "PODxt": "gtr_",
-    }
-    prefix = prefix_map.get(device, "gtr_")
-    slug = prefix + re.sub(r"[^a-zA-Z0-9_-]+", "_", clean_name).strip("_")
+    slug, display_name = _build_unique_slug(device, clean_name)
 
     syx_filename = f"{slug}.syx"
-    syx_path = os.path.join(ARCHIVE_DIR, syx_filename)
-    meta_path = os.path.join(ARCHIVE_DIR, f"{slug}.json")
-
-    with open(syx_path, "wb") as f:
-        f.write(raw)
+    syx_path = _safe_archive_path(syx_filename)
+    meta_path = _safe_archive_path(f"{slug}.json")
 
     meta = {
         "slug": slug,
-        "name": clean_name,
+        "name": display_name,
         "device": device,
         "syx_file": syx_filename,
         "bytes": len(raw),
@@ -407,63 +451,78 @@ def save_current_patch(name: str, description: str, packs: str) -> tuple[bool, s
         "model_packs": packs.strip(),
         "saved_at": datetime.now(timezone.utc).isoformat(),
     }
-    with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f, indent=2)
 
-    return True, f"Saved [{device}] '{clean_name}' ({len(raw)} bytes)"
+    _atomic_write_bytes(syx_path, raw)
+    _atomic_write_bytes(meta_path, json.dumps(meta, indent=2).encode("utf-8"))
+
+    return True, f"Saved [{device}] '{display_name}' as {slug} ({len(raw)} bytes)"
 
 
 def update_patch_metadata(slug: str, new_description: str, new_packs: str) -> tuple[bool, str]:
-    """Updates the description and model packs in an existing patch's JSON file."""
-    meta_path = os.path.join(ARCHIVE_DIR, f"{slug}.json")
-    if not os.path.exists(meta_path):
+    """Atomically updates the description and model packs in an existing patch's JSON file."""
+    try:
+        meta_path = _safe_archive_path(f"{slug}.json")
+    except ValueError as e:
+        return False, str(e)
+
+    if not meta_path.exists():
         return False, f"Metadata file missing for {slug}"
 
-    with open(meta_path, "r", encoding="utf-8") as f:
-        meta = json.load(f)
-
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
     meta["description"] = new_description.strip()
     meta["model_packs"] = new_packs.strip()
     meta["updated_at"] = datetime.now(timezone.utc).isoformat()
 
-    with open(meta_path, "w", encoding="utf-8") as f:
-        json.dump(meta, f, indent=2)
-
+    _atomic_write_bytes(meta_path, json.dumps(meta, indent=2).encode("utf-8"))
     return True, f"Updated description for '{meta.get('name', slug)}'"
 
 
 def restore_archived_patch(syx_filename: str) -> tuple[bool, str]:
-    """Sends an archived .syx file back to PODxt / Bass PODxt on output port 2."""
-    syx_path = os.path.join(ARCHIVE_DIR, syx_filename)
-    if not os.path.exists(syx_path):
-        return False, f"File missing: {syx_filename}"
+    """Sends an archived .syx file back to the connected POD if the device family matches."""
+    if not engine.active():
+        return False, "MIDI engine is not active"
 
-    with open(syx_path, "rb") as f:
-        raw = f.read()
+    try:
+        syx_path = _safe_archive_path(syx_filename)
+    except ValueError as e:
+        return False, str(e)
 
+    if not syx_path.exists():
+        return False, f"File missing: {syx_path.name}"
+
+    raw = syx_path.read_bytes()
     if not (raw.startswith(b"\xf0") and raw.endswith(b"\xf7")):
         return False, "Invalid SysEx framing (missing F0/F7)"
 
-    device = detect_device_from_syx(raw)
-    engine.output_event(SysExEvent(2, list(raw)))
-    return True, f"Sent [{device}] {syx_filename} ({len(raw)} bytes) to Port 2"
+    patch_device = detect_device_from_syx(raw)
+    connected_family = connected_pod.get("family")
+
+    # Block mismatched hardware when a POD is detected
+    if connected_pod.get("detected") and connected_family and patch_device != connected_family:
+        return False, f"Device mismatch: patch is for {patch_device}, but {connected_pod.get('model')} is connected"
+
+    engine.output_event(SysExEvent("out2pod", list(raw)))
+    return True, f"Sent [{patch_device}] {syx_path.name} ({len(raw)} bytes) to POD"
+
 
 
 def delete_archived_patch(slug: str) -> tuple[bool, str]:
     """Deletes both the .syx binary dump and its .json metadata file from disk."""
-    syx_path = os.path.join(ARCHIVE_DIR, f"{slug}.syx")
-    meta_path = os.path.join(ARCHIVE_DIR, f"{slug}.json")
+    try:
+        syx_path = _safe_archive_path(f"{slug}.syx")
+        meta_path = _safe_archive_path(f"{slug}.json")
+    except ValueError as e:
+        return False, str(e)
 
     removed = False
     for path in (syx_path, meta_path):
-        if os.path.exists(path):
-            os.remove(path)
+        if path.exists():
+            path.unlink()
             removed = True
 
     if not removed:
         return False, f"Files not found for '{slug}'"
     return True, f"Deleted '{slug}' from archive"
-
 
 # Shared state updated by both UI clicks and mididings Call()
 midi_state = {'current_page': 0}
@@ -475,7 +534,7 @@ def handle_page_jump(val):
 
     midi_state['current_page'] = val
 
-    ev = CtrlEvent(3, OUTPUT_CHANNEL, MC_PAGE_JUMP_CC, val)
+    ev = CtrlEvent('out3mc', OUTPUT_CHANNEL, MC_PAGE_JUMP_CC, val)
     engine.output_event(ev)
     send_delayed_sysex(ev)
 
@@ -508,100 +567,117 @@ POD_DUMP_FILTER = Fork([
     SysExFilter(POD2_PROG_HEADER),
 ])
 
-# Add this SysEx listener alongside your normal routing
-sysex_listener = PortFilter(2) >> Filter(SYSEX) >> Call(handle_sysex_reply) >> Discard()
+## TESTING see Scene 3
+# Exact byte sequence for F0 00 01 0C 03 72 F7
+#PODXT_SYNC_COMPLETE = [0xf0, 0x00, 0x01, 0x0c, 0x03, 0x72, 0xf7]
+#
+#def on_podxt_sync(ev):
+#    print("PODxt dump/sync complete!")
+#    # Your custom logic here...
+
+
+# Add this SysEx listener alongside your normal routing (its in midings control)
+sysex_listener = PortFilter('in2pod') >> Filter(SYSEX) >> Call(handle_sysex_reply) >> Discard()
 
 # Mididings Scenes
 scenes_config = {
-    1: Scene(SCENE_1_TEXT, [Init(Call(route_1)),
-                            PortFilter(1) >> Output(2),
-                            PortFilter(2) >> Output(1),
+    1: Scene(SCENE_1_TEXT, [Init(Call(run_route_and_scan(route_1))),
+                            PortFilter('in1UI') >> Output('out2pod'),
+                            PortFilter('in2pod') >> Output('out1ui'),
                             POD_DUMP_FILTER >> [
                                             Call(capture_manual_syx),
-                                            Process(extract_ccs) >> Output(3),
+                                            Process(extract_ccs) >> Output('out3mc'),
                                         ],
     ]),
-    2: Scene(SCENE_2_TEXT, [Init(Call(route_2)),
-        PortFilter(2) >> [
+    2: Scene(SCENE_2_TEXT, [Init(Call(run_route_and_scan(route_2))),
+        PortFilter('in2pod') >> [
             Filter(PROGRAM) >> [
-                (Output(1) // Output(3)),
-                Call(send_delayed_sysex, delay=0.1)
+                (Output('out1ui') // Output('out3mc')),
+                #Call(send_delayed_sysex, delay=0.1)
+                Call(send_delayed_sysex)
             ],
-            Filter(CTRL) >> (Output(1) // Output(3)),
-            Filter(SYSEX) >> Output(1),
+            Filter(CTRL) >> (Output('out1ui') // Output('out3mc')),
+            Filter(SYSEX) >> Output('out1ui'),
             POD_DUMP_FILTER >> [
                 Call(capture_manual_syx),
-                Process(extract_ccs) >> Output(3),
+                Process(extract_ccs) >> Output('out3mc'),
             ],
         ],
-        PortFilter([1, 3]) >> Filter(PROGRAM | CTRL) >> Output(2),
-        PortFilter(1) >> Filter(SYSEX) >> Output(2),
+        PortFilter(['in1UI', 'in3mc']) >> Filter(PROGRAM | CTRL) >> Output('out2pod'),
+        PortFilter('in1UI') >> Filter(SYSEX) >> Output('out2pod'),
+        PortFilter('in3mc') >> CtrlFilter(MC_PAGE_JUMP_CC) >> CtrlValueFilter(0, 8) >> Call(lambda ev: handle_page_jump(ev.value)),
     ]),
-    3: Scene(SCENE_3_TEXT, [Init(Call(route_3)),
-            PortFilter(2) >> [
+    3: Scene(SCENE_3_TEXT, [Init(Call(run_route_and_scan(route_3))),
+            PortFilter('in2pod') >> [
                 Filter(PROGRAM) >> [
-                    (Output(1) // Output(3)),
-                    Call(send_delayed_sysex, delay=0.1)
+                    (Output('out1ui') // Output('out3mc')),
+                    #Call(send_delayed_sysex, delay=0.1)
+                    Call(send_delayed_sysex)
                 ],
-                Filter(CTRL) >> (Output(1) // Output(3)),
-                Filter(SYSEX) >> Output(1),
+                Filter(CTRL) >> (Output('out1ui') // Output('out3mc')),
+                Filter(SYSEX) >> Output('out1ui'),
                 POD_DUMP_FILTER >> [
                     Call(capture_manual_syx),
-                    Process(extract_ccs) >> Output(3),
+                    Process(extract_ccs) >> Output('out3mc'),
                 ],
             ],
-            PortFilter([1, 3]) >> Filter(PROGRAM | CTRL) >> Output(2),
-            PortFilter(1) >> Filter(SYSEX) >> Output(2),
+            PortFilter(['in1UI', 'in3mc']) >> Filter(PROGRAM | CTRL) >> Output('out2pod'),
+            PortFilter('in1UI') >> Filter(SYSEX) >> Output('out2pod'),
+            #PortFilter(1) >> SysExFilter(PODXT_SYNC_COMPLETE) >> Call(on_podxt_sync),
+            #PortFilter(1) >> SysExFilter(PODXT_SYNC_COMPLETE) >> Call(send_delayed_sysex) >> Print(),
+            PortFilter('in3mc') >> CtrlFilter(MC_PAGE_JUMP_CC) >> CtrlValueFilter(0, 8) >> Call(lambda ev: handle_page_jump(ev.value)),
         ]),
-    4: Scene(SCENE_4_TEXT, [Init(Call(route_4)),
-        PortFilter([1, 2, 3]) >> Filter(PROGRAM) >> [
-            Output(1) // Output(2) // Output(3),
-            Call(send_delayed_sysex, delay=0.1)
+    4: Scene(SCENE_4_TEXT, [Init(Call(run_route_and_scan(route_4))),
+        PortFilter(['in1UI', 'in2pod', 'in3mc']) >> Filter(PROGRAM) >> [
+            Output('out1ui') // Output('out2pod') // Output('out3mc'),
+            #Call(send_delayed_sysex, delay=0.1)
+            Call(send_delayed_sysex)
         ],
-        PortFilter(1) >> Filter(SYSEX) >> Output(2),
-        PortFilter(2) >> Filter(SYSEX) >> Output(1),
-        PortFilter([1, 2, 3]) >> Filter(CTRL) >> (Output(1) // Output(2) // Output(3)),
-        PortFilter(2) >> [
+        PortFilter('in1UI') >> Filter(SYSEX) >> Output('out2pod'),
+        PortFilter('in2pod') >> Filter(SYSEX) >> Output('out1ui'),
+        PortFilter(['in1UI', 'in2pod', 'in3mc']) >> Filter(CTRL) >> (Output('out1ui') // Output('out2pod') // Output('out3mc')),
+        PortFilter('in2pod') >> [
             POD_DUMP_FILTER >> [
                 Call(capture_manual_syx),
-                Process(extract_ccs) >> Output(3),
+                Process(extract_ccs) >> Output('out3mc'),
             ],
         ],
-        PortFilter(3) >> CtrlFilter(MC_PAGE_JUMP_CC) >> CtrlValueFilter(0, 8) >> Call(lambda ev: handle_page_jump(ev.value))
+        PortFilter('in3mc') >> CtrlFilter(MC_PAGE_JUMP_CC) >> CtrlValueFilter(0, 8) >> Call(lambda ev: handle_page_jump(ev.value))
     ]),
-    5: Scene(SCENE_5_TEXT, [Init(Call(route_5)),
-            PortFilter([1, 2, 3]) >> Filter(PROGRAM) >> [
-                Output(1) // Output(2) // Output(3),
+    5: Scene(SCENE_5_TEXT, [Init(Call(run_route_and_scan(route_5))),
+            PortFilter(['in1UI', 'in2pod', 'in3mc']) >> Filter(PROGRAM) >> [
+                Output('out1ui') // Output('out2pod') // Output('out3mc'),
                 Call(send_delayed_sysex, delay=0.1)
             ],
-            PortFilter(1) >> Filter(SYSEX) >> Output(2),
-            PortFilter(2) >> Filter(SYSEX) >> Output(1),
-            PortFilter([1, 2, 3]) >> Filter(CTRL) >> (Output(1) // Output(2) // Output(3)),
-            PortFilter(2) >> [
+            PortFilter('in1UI') >> Filter(SYSEX) >> Output('out2pod'),
+            PortFilter('in2pod') >> Filter(SYSEX) >> Output('out1ui'),
+            PortFilter(['in1UI', 'in2pod', 'in3mc']) >> Filter(CTRL) >> (Output('out1ui') // Output('out2pod') // Output('out3mc')),
+            PortFilter('in2pod') >> [
                 POD_DUMP_FILTER >> [
                     Call(capture_manual_syx),
-                    Process(extract_ccs) >> Output(3),
+                    Process(extract_ccs) >> Output('out3mc'),
                 ],
             ],
-            PortFilter(3) >> CtrlFilter(MC_PAGE_JUMP_CC) >> CtrlValueFilter(0, 8) >> Call(lambda ev: handle_page_jump(ev.value))
+            PortFilter('in3mc') >> CtrlFilter(MC_PAGE_JUMP_CC) >> CtrlValueFilter(0, 8) >> Call(lambda ev: handle_page_jump(ev.value))
         ]),
-    6: Scene(SCENE_6_TEXT, [Init(Call(route_6)),
-            PortFilter([1, 2, 3]) >> Filter(PROGRAM) >> [
-                Output(1) // Output(2) // Output(3),
-                Call(send_delayed_sysex, delay=0.1)
+    6: Scene(SCENE_6_TEXT, [Init(Call(run_route_and_scan(route_6))),
+            PortFilter(['in1UI', 'in2pod', 'in3mc']) >> Filter(PROGRAM) >> [
+                Output('out1ui') // Output('out2pod') // Output('out3mc'),
+                #Call(send_delayed_sysex, delay=0.1)
+                Call(send_delayed_sysex)
             ],
-            PortFilter(1) >> Filter(SYSEX) >> Output(2),
-            PortFilter(2) >> Filter(SYSEX) >> Output(1),
-            PortFilter([1, 2, 3]) >> Filter(CTRL) >> (Output(1) // Output(2) // Output(3)),
-            PortFilter(2) >> [
+            PortFilter('in1UI') >> Filter(SYSEX) >> Output('out2pod'),
+            PortFilter('in2pod') >> Filter(SYSEX) >> Output('out1ui'),
+            PortFilter(['in1UI', 'in2pod', 'in3mc']) >> Filter(CTRL) >> (Output('out1ui') // Output('out2pod') // Output('out3mc')),
+            PortFilter('in2pod') >> [
                 POD_DUMP_FILTER >> [
                     Call(capture_manual_syx),
-                    Process(extract_ccs) >> Output(3),
+                    Process(extract_ccs) >> Output('out3mc'),
                 ],
             ],
-            PortFilter(3) >> CtrlFilter(MC_PAGE_JUMP_CC) >> CtrlValueFilter(0, 8) >> Call(lambda ev: handle_page_jump(ev.value))
+            PortFilter('in3mc') >> CtrlFilter(MC_PAGE_JUMP_CC) >> CtrlValueFilter(0, 8) >> Call(lambda ev: handle_page_jump(ev.value))
         ]),
-    7: Scene(SCENE_7_TEXT, Pass(), init_patch=System('echo "new" > restart.py &')),
+    7: Scene(SCENE_7_TEXT, Pass(), init_patch=System(f'echo "new" > {BASE_DIR}/restart.py &')),
 }
 
 
@@ -609,16 +685,14 @@ def start_mididings():
     print(f"🚀 Starting mididings backend thread in Scene {INITIAL_SCENE}...")
     mididings_run(scenes=scenes_config,
                   control = sysex_listener
-                  )
+                )
 
 
 @app.on_startup
 def startup_sequence():
     threading.Thread(target=start_mididings, daemon=True).start()
     asyncio.create_task(midi_port_watcher())
-    asyncio.create_task(probe_for_pod())
-    print(connected_pod["model"])
-
+   
 
 #  Build the NiceGUI Interface
 
@@ -650,6 +724,8 @@ SUBDIVISIONS = {
     0.25:   "1/16 (Sixteenth)",
 }
 
+_tempo_lock = threading.Lock()
+
 tempo_state = {
     "bpm": 120,
     "subdivision": 1.0,
@@ -657,30 +733,31 @@ tempo_state = {
 }
 
 def send_cc64_pulse():
-    """Fires a single CC 64 pulse to both the POD (port 2) and pod_ui (port 1) ##NOTand Midi Captain (port 3)."""
-    engine.output_event(CtrlEvent(2, OUTPUT_CHANNEL, TAP_TEMPO_CC, 127))
-    engine.output_event(CtrlEvent(1, OUTPUT_CHANNEL, TAP_TEMPO_CC, 127))
+    """Fires a single CC 64 pulse to both the POD (port 2) and pod_ui (port 1)."""
+    engine.output_event(CtrlEvent('out2pod', OUTPUT_CHANNEL, TAP_TEMPO_CC, 127))
+    engine.output_event(CtrlEvent('out1ui', OUTPUT_CHANNEL, TAP_TEMPO_CC, 127))
 
-def apply_numeric_tempo(bpm: float, subdivision: float = 1.0):
-    """Sends two CC 64 pulses spaced to set an exact BPM + note subdivision on the POD."""
+def apply_numeric_tempo(bpm: float, subdivision: float = 1.0, pulses: int = 3):
+    """Sends spaced CC 64 pulses to lock in an exact BPM + note subdivision on the POD."""
     bpm = max(30.0, min(300.0, float(bpm or 120)))
-    tempo_state["bpm"] = round(bpm)
-    tempo_state["subdivision"] = subdivision
-
-    # Cancel any pending second pulse if the user clicks rapidly
-    for t in tempo_state["active_timers"]:
-        t.cancel()
-    tempo_state["active_timers"].clear()
-
     interval_sec = (60.0 / bpm) * subdivision
     ms = round(interval_sec * 1000)
 
-    # Pulse 1 immediately, Pulse 2 after exact interval_sec
-    send_cc64_pulse()
-    t2 = threading.Timer(interval_sec, send_cc64_pulse)
-    t2.daemon = True
-    t2.start()
-    tempo_state["active_timers"].append(t2)
+    with _tempo_lock:
+        tempo_state["bpm"] = round(bpm)
+        tempo_state["subdivision"] = subdivision
+
+        for t in tempo_state["active_timers"]:
+            t.cancel()
+        tempo_state["active_timers"].clear()
+
+        # Pulse 1 immediately; remaining pulses spaced by exact multiples of interval_sec
+        send_cc64_pulse()
+        for step in range(1, pulses):
+            t = threading.Timer(interval_sec * step, send_cc64_pulse)
+            t.daemon = True
+            t.start()
+            tempo_state["active_timers"].append(t)
 
     ui.notify(f"Set Tempo: {round(bpm)} BPM ({SUBDIVISIONS.get(subdivision, '')} = {ms} ms)", type="positive")
 
@@ -711,9 +788,8 @@ def main_page():
         with ui.row().classes('w-full items-center justify-between mt-0 mb-0'):
             ui.label('Mididings Scene Control:').classes('text-lg font-semibold')
             def rescan_pod():
-               reset_pod_state()
-               send_pod_inquiry(out_port=2)
-               ui.notify('Probing for connected POD...', type='info')
+                trigger_pod_rescan(delay=0.05)
+                ui.notify('Probing for connected POD...', type='info')
 
             with ui.row().classes('items-center gap-1'):
                pod_badge = ui.badge('No POD Detected', color='grey').classes('text-sm font-semibold py-1 px-3')
@@ -730,12 +806,12 @@ def main_page():
                ui.button(icon='refresh', on_click=rescan_pod).props('flat dense round').tooltip('Re-scan POD')
 
         with ui.column().classes('w-full'):
-            sc_buttons[1] = ui.button(SCENE_1_TEXT, color=None, on_click=lambda: select_scene(1)).classes('w-full').tooltip('Direct to UI using rtpmidi')
+            sc_buttons[1] = ui.button(SCENE_1_TEXT, color=None, on_click=lambda: select_scene(1)).classes('w-full').tooltip('POD DIN Direct to UI using rtpmidi')
             sc_buttons[2] = ui.button(SCENE_2_TEXT, color=None, on_click=lambda: select_scene(2)).classes('w-full').tooltip('PODxt or Bass PODxt and Midi Captain via USB, Pod-UI via rtpmidi')
             sc_buttons[3] = ui.button(SCENE_3_TEXT, color=None, on_click=lambda: select_scene(3)).classes('w-full').tooltip('PODxt or Bass PODxt and Midi Captain via DIN, Pod-UI via rtpmidi')
-            sc_buttons[4] = ui.button(SCENE_4_TEXT, color=None, on_click=lambda: select_scene(4)).classes('w-full').tooltip('PODxt or Bass PODxt DIN, Midi Captain DIN and Pod-UI via rtpmidi')
-            sc_buttons[5] = ui.button(SCENE_5_TEXT, color=None, on_click=lambda: select_scene(5)).classes('w-full').tooltip('PODxt or Bass PODxt DIN, Midi Captain USB and Pod-UI via rtpmidi')
-            sc_buttons[6] = ui.button(SCENE_6_TEXT, color=None, on_click=lambda: select_scene(6)).classes('w-full').tooltip('POD 2.0 DIN, Midi Captain USB and Pod-UI via USB (see rtpmidi note on Github)')
+            sc_buttons[4] = ui.button(SCENE_4_TEXT, color=None, on_click=lambda: select_scene(4)).classes('w-full').tooltip('POD DIN, Midi Captain DIN and Pod-UI via rtpmidi')
+            sc_buttons[5] = ui.button(SCENE_5_TEXT, color=None, on_click=lambda: select_scene(5)).classes('w-full').tooltip('POD DIN, Midi Captain USB and Pod-UI via rtpmidi')
+            sc_buttons[6] = ui.button(SCENE_6_TEXT, color=None, on_click=lambda: select_scene(6)).classes('w-full').tooltip('POD 2.0 DIN, Midi Captain USB and Pod-UI via DIN (see rtpmidi note on Github)')
             ui.button(SCENE_7_TEXT, on_click=lambda: engine.switch_scene(7), color='red').props('outline').classes('w-full')
 
 
@@ -810,7 +886,7 @@ def main_page():
 
         with ui.row().classes('w-full items-center gap-2 mt-0'):
             ui.label('Presets:').classes('text-xs text-gray-500 font-medium')
-            for preset_bpm in (80, 100, 120, 140):
+            for preset_bpm in (60, 80, 100, 120, 140):
                 ui.button(
                     f'{preset_bpm} BPM',
                     on_click=lambda val=preset_bpm: set_preset_bpm(val),
@@ -821,6 +897,8 @@ def main_page():
 @ui.page('/archive')
 def archive_page():
     render_nav('/archive')
+
+    ui.tooltip.default_classes('text-base px-2 py-1')
 
     ui.input.default_props('outlined')  # 'outlined' is optional, looks great with dense
 
@@ -837,7 +915,7 @@ def archive_page():
                 'Capture Current Tone',
                 icon='download',
                 on_click=lambda: (trigger_manual_podxt_capture(), ui.notify('Requesting edit buffer from POD'))
-            ).props('outline')
+            ).props('outline').tooltip('Capture Current Tone from POD')
 
         # Backup Form
         with ui.column().classes('w-full gap-2 mt-0'):
@@ -936,22 +1014,21 @@ def archive_page():
             ).props('clearable dense outlined').classes('flex-grow')
             with search_input.add_slot('prepend'):
                 ui.icon('search')
-
+           
             device_filter = ui.select(
-            #    options=['All', 'PODxt', 'Bass PODxt'],
-                options=['All', 'PODxt', 'Bass PODxt', 'POD 2.0'],
+                options=['All', *DEVICES.keys()],
                 value='All',
                 on_change=on_filter_change,
             ).props('dense outlined').classes('w-36')
 
             sort_filter = ui.select(
                 options={
-                    'name_asc': 'Name (A–Z)',
-                    'name_desc': 'Name (Z–A)',
                     'newest': 'Newest First',
                     'oldest': 'Oldest First',
+                    'name_asc': 'Name (A-Z)',
+                    'name_desc': 'Name (Z-A)',
                 },
-                value='name_asc',
+                value='newest',
                 on_change=on_filter_change,
             ).props('dense outlined').classes('w-36')
 
@@ -966,7 +1043,7 @@ def archive_page():
 
             selected_dev = device_filter.value
             if selected_dev and selected_dev != 'All':
-                patches = [p for p in patches if p.get('device', 'PODxt') == selected_dev]
+                patches = [p for p in patches if p.get('device', 'Unknown') == selected_dev]
 
             query = (search_input.value or '').strip().lower()
             if query:
@@ -994,7 +1071,6 @@ def archive_page():
                 patches.sort(key=lambda p: p.get('saved_at', ''))
 
 
-
             # Calculate pagination bounds
             total_items = len(patches)
             total_pages = max(1, (total_items + ITEMS_PER_PAGE - 1) // ITEMS_PER_PAGE)
@@ -1006,8 +1082,7 @@ def archive_page():
 
             with ui.column().classes('w-full gap-2'):
                 for p in visible_patches:
-                    dev_label = p.get('device', 'PODxt')
-                    #badge_color = 'purple' if dev_label == 'Bass PODxt' else 'teal'
+                    dev_label = p.get('device', 'Unknown')
                     badge_color = DEVICE_BADGE_COLORS.get(dev_label, 'teal')
 
                     with ui.row().classes('w-full items-center justify-between p-2 border rounded no-wrap'):
@@ -1015,6 +1090,7 @@ def archive_page():
                             with ui.row().classes('items-center gap-2'):
                                 ui.badge(dev_label, color=badge_color).props('dense')
                                 ui.label(p.get('name', p['slug'])).classes('font-semibold text-sm')
+                                ui.label(p.get('syx_file', '')).classes('text-xs text-gray-400 font-mono')
                             if p.get('description'):
                                 ui.label(p['description']).classes('text-xs text-gray-600')
                             else:
@@ -1069,4 +1145,4 @@ def archive_page():
 
 #  Strict process guard for the UI runner
 if __name__ in {"__main__", "__mp_main__"}:
-    ui.run(port=8080)
+    ui.run(port=NICE_GUI_PORT)
